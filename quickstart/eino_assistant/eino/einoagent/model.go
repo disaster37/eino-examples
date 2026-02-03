@@ -20,19 +20,33 @@ import (
 	"context"
 	"os"
 
-	"github.com/cloudwego/eino-ext/components/model/ark"
+	"github.com/cloudwego/eino-ext/components/model/openrouter"
 	"github.com/cloudwego/eino/components/model"
 )
 
-func newChatModel(ctx context.Context) (cm model.ChatModel, err error) {
+type LocalOpenRouterModel struct {
+	openrouter.ChatModel
+}
+
+func newChatModel(ctx context.Context) (cm model.ToolCallingChatModel, err error) {
 	// TODO Modify component configuration here.
-	config := &ark.ChatModelConfig{
-		Model:  os.Getenv("ARK_CHAT_MODEL"),
-		APIKey: os.Getenv("ARK_API_KEY"),
-	}
-	cm, err = ark.NewChatModel(ctx, config)
-	if err != nil {
-		return nil, err
-	}
+	/*
+		config := &ark.ChatModelConfig{
+			Model:  os.Getenv("ARK_CHAT_MODEL"),
+			APIKey: os.Getenv("ARK_API_KEY"),
+		}
+		cm, err = ark.NewChatModel(ctx, config)
+		if err != nil {
+			return nil, err
+		}
+	*/
+
+	cm, err = openrouter.NewChatModel(ctx, &openrouter.Config{
+		Model:  os.Getenv("OPENROUTER_CHAT_MODEL"),
+		APIKey: os.Getenv("OPENROUTER_API_KEY"),
+		Reasoning: &openrouter.Reasoning{
+			Effort: openrouter.EffortOfMedium,
+		},
+	})
 	return cm, nil
 }
